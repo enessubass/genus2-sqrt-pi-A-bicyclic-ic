@@ -1,0 +1,26 @@
+# Build artifacts
+build/
+genus2_gttd_vs_bicyclic_44bit
+*.o
+*.dSYM/
+
+# Lean 4 build cache
+lean4/.lake/
+
+# SageMath temporary transpiled files
+*.sage.py
+__pycache__/
+
+# LaTeX auxiliary files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# OS files
+.DS_Store

@@ -1,0 +1,12 @@
+name = "genus2_sqrt_pi_a_bicyclic"
+version = "1.0.0"
+defaultTargets = ["Genus2SqrtPiA", "GttdVsBicyclic44", "AuditAxioms"]
+
+[[lean_lib]]
+name = "Genus2SqrtPiA"
+
+[[lean_lib]]
+name = "GttdVsBicyclic44"
+
+[[lean_lib]]
+name = "AuditAxioms"

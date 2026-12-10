@@ -1,0 +1,63 @@
+name: CI — C11 Engine, Lean 4 Formal Proofs & Paper Verification
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-c11:
+    name: Build C11 Benchmark Engine (Strict -Wall -Wextra -Werror)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile C11 engine with GCC
+        run: |
+          make CC=gcc build
+      - name: Compile C11 engine with Clang
+        run: |
+          make CC=clang clean build
+      - name: Check repository cleanliness (no .sage.py artifacts)
+        run: |
+          test -z "$(find . -name '*.sage.py')"
+
+  verify-lean4:
+    name: Lean 4.36.0 Formal Proof & Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan (Lean 4 toolchain manager)
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Lean 4 proofs & audit axioms
+        run: |
+          cd lean4
+          lake build
+          ! grep -rnE '\b(sorry|admit|axiom|native_decide)\b' GttdVsBicyclic44.lean
+
+  check-data:
+    name: Validate Metrics JSON & Reproducibility Metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON schemas and 3-way consensus invariants
+        run: |
+          python3 -c '
+          import json
+          with open("data/metrics.json") as f:
+              d = json.load(f)
+          for row in d["three_way_gttd_vs_bicyclic_vs_rho"]:
+              sv = row["sample_verification"]
+              assert sv["k_gttd"] == sv["k_bicyclic"] == sv["k_rho"]
+              assert row["bicyclic_avg_linalg_ms"] == 0.0
+          for row in d["record_8core_bicyclic_vs_rho"]:
+              sv = row["sample_verification"]
+              assert sv["k_bicyclic"] == sv["k_rho"]
+          print("metrics.json verified OK:", len(d["three_way_gttd_vs_bicyclic_vs_rho"]), "3-way +", len(d["record_8core_bicyclic_vs_rho"]), "8-core records")
+          with open("data/metrics_three_families.json") as f:
+              d3 = json.load(f)
+          assert d3["summary"]["total_verified_runs"] == "178/178"
+          print("metrics_three_families.json verified OK:", d3["summary"]["total_verified_runs"])
+          '
