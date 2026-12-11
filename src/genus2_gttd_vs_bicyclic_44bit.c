@@ -360,7 +360,8 @@ static void poly_divmod(Poly a, Poly b, uint32_t p, Poly *q_out, Poly *r_out) {
                 r.c[i + j] = fp_sub(r.c[i + j], fp_mul(coeff, b.c[j], p), p);
     }
     poly_trim(&q); poly_trim(&r);
-    if (q_out) *q_out = q; if (r_out) *r_out = r;
+    if (q_out) { *q_out = q; }
+    if (r_out) { *r_out = r; }
 }
 static Poly poly_monic(Poly a, uint32_t p) {
     if (a.deg < 0) return a;
@@ -1990,7 +1991,7 @@ static ThreeWayRow run_three_way_benchmark(CurveParams cp, int trials) {
               && div_eq(div_mul(k_secret, G, &cp), D2);
         if (!ok) { fprintf(stderr, "3-YONLU DOGRULAMA HATASI!\n"); exit(1); }
         if (tr == 0) {
-            strncpy(row.sample_tag, tag, sizeof(row.sample_tag) - 1);
+            snprintf(row.sample_tag, sizeof(row.sample_tag), "%s", tag);
             row.sample_k_gttd = r_gttd.k_found; row.sample_k_bic = r_bic.k_found;
             row.sample_k_rho = r_rho.k_found; row.sample_D2 = D2;
         }
@@ -2065,7 +2066,7 @@ static TwoWayRow run_two_way_benchmark(CurveParams cp, int trials, int threads, 
               && div_eq(div_mul(k_secret, G, &cp), D2);
         if (!ok) { fprintf(stderr, "2-YONLU DOGRULAMA HATASI! bits=%d T=%d tr=%d\n", cp.target_bits, threads, tr); exit(1); }
         if (tr == 0) {
-            strncpy(row.sample_tag, tag, sizeof(row.sample_tag) - 1);
+            snprintf(row.sample_tag, sizeof(row.sample_tag), "%s", tag);
             row.sample_k_bic = r_bic.k_found; row.sample_k_rho = r_rho.k_found; row.sample_D2 = D2;
         }
         row.verified++;
@@ -2229,8 +2230,8 @@ int main(void) {
                 fprintf(stderr, "OLCEKLENME DOGRULAMA HATASI!\n"); exit(1);
             }
             if (tr == 0) {
-                strncpy(scale1t[si].sample_tag, tag, 127); scale1t[si].sample_k_bic = b1.k_found; scale1t[si].sample_k_rho = r1.k_found; scale1t[si].sample_D2 = D2;
-                strncpy(scale8t[si].sample_tag, tag, 127); scale8t[si].sample_k_bic = b8.k_found; scale8t[si].sample_k_rho = r8.k_found; scale8t[si].sample_D2 = D2;
+                snprintf(scale1t[si].sample_tag, sizeof(scale1t[si].sample_tag), "%s", tag); scale1t[si].sample_k_bic = b1.k_found; scale1t[si].sample_k_rho = r1.k_found; scale1t[si].sample_D2 = D2;
+                snprintf(scale8t[si].sample_tag, sizeof(scale8t[si].sample_tag), "%s", tag); scale8t[si].sample_k_bic = b8.k_found; scale8t[si].sample_k_rho = r8.k_found; scale8t[si].sample_D2 = D2;
             }
             scale1t[si].verified++; scale8t[si].verified++;
             scale1t[si].bic_avg_steps += (double)b1.steps; scale1t[si].bic_avg_edges += (double)b1.edges;
