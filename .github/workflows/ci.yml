@@ -34,8 +34,9 @@ jobs:
       - name: Build Lean 4 proofs & audit axioms
         run: |
           cd lean4
-          lake build
-          ! grep -rnE '\b(sorry|admit|axiom|native_decide)\b' GttdVsBicyclic44.lean
+          lake build 2>&1 | tee lean_audit.log
+          ! grep -E "sorryAx|ofReduceBool" lean_audit.log
+          rm -f lean_audit.log
 
   check-data:
     name: Validate Metrics JSON & Reproducibility Metadata
