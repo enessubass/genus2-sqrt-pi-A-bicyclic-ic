@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, proofs, or paper, please cite it as below."
+title: "Genus-2 sqrt(pi*A) Bicyclic Index Calculus with 8-Core 46-Bit C11 Engine and Lean 4 Formal Proofs"
+authors:
+  - family-names: "Subas"
+    given-names: "Enes"
+    orcid: "https://orcid.org/0009-0002-0360-1517"
+date-released: "2026-12-12"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/enessubass/genus2-sqrt-pi-A-bicyclic-ic"
